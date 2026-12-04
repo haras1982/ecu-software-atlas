@@ -1,0 +1,72 @@
+[
+ {
+  "capability": "code",
+  "source": "TanStack Start app (11 routes, ECU BIN engine)",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "schema",
+  "source": "drizzle/migrations/0000 (11 tables, RLS, multitenant)",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "records",
+  "source": "App data lives in browser localStorage/IndexedDB; Cloud tables not read by app code",
+  "outcome": "migrate",
+  "status": "not_applicable",
+  "next_action": "users keep data via in-app backup/restore"
+ },
+ {
+  "capability": "auth identities",
+  "source": "Supabase auth (admin-created accounts, no app sign-in UI)",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "ask user for user export (emails + original IDs) if any accounts existed"
+ },
+ {
+  "capability": "authorization",
+  "source": "org roles admin/operator/reader via RLS",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "external provider: licensing",
+  "source": "project-port-pixel-harbor.lovable.app via /api/license/$action proxy",
+  "outcome": "preserve",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "public endpoints",
+  "source": "/api/license/check, /api/license/activate",
+  "outcome": "preserve",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "secrets",
+  "source": "only Supabase publishable values (replaced by Cloud)",
+  "outcome": "none_needed",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "cutover",
+  "source": "wrangler route ecu.afnes.com",
+  "outcome": "user_action",
+  "status": "pending",
+  "next_action": "connect custom domain after publish"
+ },
+ {
+  "capability": "verification",
+  "source": "",
+  "outcome": "",
+  "status": "verified",
+  "next_action": ""
+ }
+]

@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- ECU data access goes only through src/services/ecuStorageService.ts and binary logic through src/services/ecuProcessingEngine.ts — so a SQLite/native engine can replace them without UI changes.
+- Persist byte comparisons as versioned metadata on software records, preserving existing storage keys and historical records; this supports audit without a database replacement.
+- Processing requires exactly one UI-defined processing profile per ECU + software (calibration regions, identity regions, checksum rules from a documented source). Checksum rules must reproduce the values stored in the real reference files; the output is always built from the new file (src/services/ecuTransferEngine.ts). Synthetic test results are not evidence for real vehicle files.
+- Keep sample timestamps and displayed dates UTC-stable to prevent server/browser hydration differences.
+- Identifier extraction (ecuIdentify.ts), comparison (ecuCompare.ts) and compatibility (ecuCompatibility.ts) are separate concerns: comparison is byte-level only; compatibility is a multi-level verdict (compatible/conditional/rejected/unknown) that never treats "unknown" as a pass and never invents hardware/calibration IDs. Re-export new binary logic through ecuProcessingEngine.ts.
+- Audit log (db.audit) records upload/analyze/compare/compatibility/reject/rule-*/process-*/download. Reference files live on SoftwareRecord.references with per-file FileStatus and blob key `${recordId}:ref:${refId}`; never auto-merge or auto-trust them.
+- Cloud tables are an unconnected, tenant-scoped foundation; keep the current app on its existing local storage until a separate integration request, to preserve current data and behavior.
+
+- Migrated from an external code archive; app data stays in the browser (localStorage/IndexedDB) and Cloud schema mirrors the source multitenant plan. Why: preserve source behaviour unchanged.

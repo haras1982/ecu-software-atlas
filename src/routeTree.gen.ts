@@ -10,33 +10,167 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuditRouteImport } from './routes/audit'
+import { Route as CompareRouteImport } from './routes/compare'
+import { Route as CompatibilityRouteImport } from './routes/compatibility'
+import { Route as EcuTypesRouteImport } from './routes/ecu-types'
+import { Route as LibraryRouteImport } from './routes/library'
+import { Route as LogsRouteImport } from './routes/logs'
+import { Route as ProcessorRouteImport } from './routes/processor'
+import { Route as ProfilesRouteImport } from './routes/profiles'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ApiLicenseActionRouteImport } from './routes/api.license.$action'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuditRoute = AuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompatibilityRoute = CompatibilityRouteImport.update({
+  id: '/compatibility',
+  path: '/compatibility',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EcuTypesRoute = EcuTypesRouteImport.update({
+  id: '/ecu-types',
+  path: '/ecu-types',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LogsRoute = LogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProcessorRoute = ProcessorRouteImport.update({
+  id: '/processor',
+  path: '/processor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilesRoute = ProfilesRouteImport.update({
+  id: '/profiles',
+  path: '/profiles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLicenseActionRoute = ApiLicenseActionRouteImport.update({
+  id: '/api/license/$action',
+  path: '/api/license/$action',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/audit': typeof AuditRoute
+  '/compare': typeof CompareRoute
+  '/compatibility': typeof CompatibilityRoute
+  '/ecu-types': typeof EcuTypesRoute
+  '/library': typeof LibraryRoute
+  '/logs': typeof LogsRoute
+  '/processor': typeof ProcessorRoute
+  '/profiles': typeof ProfilesRoute
+  '/settings': typeof SettingsRoute
+  '/api/license/$action': typeof ApiLicenseActionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/audit': typeof AuditRoute
+  '/compare': typeof CompareRoute
+  '/compatibility': typeof CompatibilityRoute
+  '/ecu-types': typeof EcuTypesRoute
+  '/library': typeof LibraryRoute
+  '/logs': typeof LogsRoute
+  '/processor': typeof ProcessorRoute
+  '/profiles': typeof ProfilesRoute
+  '/settings': typeof SettingsRoute
+  '/api/license/$action': typeof ApiLicenseActionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/audit': typeof AuditRoute
+  '/compare': typeof CompareRoute
+  '/compatibility': typeof CompatibilityRoute
+  '/ecu-types': typeof EcuTypesRoute
+  '/library': typeof LibraryRoute
+  '/logs': typeof LogsRoute
+  '/processor': typeof ProcessorRoute
+  '/profiles': typeof ProfilesRoute
+  '/settings': typeof SettingsRoute
+  '/api/license/$action': typeof ApiLicenseActionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/audit'
+    | '/compare'
+    | '/compatibility'
+    | '/ecu-types'
+    | '/library'
+    | '/logs'
+    | '/processor'
+    | '/profiles'
+    | '/settings'
+    | '/api/license/$action'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/audit'
+    | '/compare'
+    | '/compatibility'
+    | '/ecu-types'
+    | '/library'
+    | '/logs'
+    | '/processor'
+    | '/profiles'
+    | '/settings'
+    | '/api/license/$action'
+  id:
+    | '__root__'
+    | '/'
+    | '/audit'
+    | '/compare'
+    | '/compatibility'
+    | '/ecu-types'
+    | '/library'
+    | '/logs'
+    | '/processor'
+    | '/profiles'
+    | '/settings'
+    | '/api/license/$action'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuditRoute: typeof AuditRoute
+  CompareRoute: typeof CompareRoute
+  CompatibilityRoute: typeof CompatibilityRoute
+  EcuTypesRoute: typeof EcuTypesRoute
+  LibraryRoute: typeof LibraryRoute
+  LogsRoute: typeof LogsRoute
+  ProcessorRoute: typeof ProcessorRoute
+  ProfilesRoute: typeof ProfilesRoute
+  SettingsRoute: typeof SettingsRoute
+  ApiLicenseActionRoute: typeof ApiLicenseActionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +182,91 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/audit': {
+      id: '/audit'
+      path: '/audit'
+      fullPath: '/audit'
+      preLoaderRoute: typeof AuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compatibility': {
+      id: '/compatibility'
+      path: '/compatibility'
+      fullPath: '/compatibility'
+      preLoaderRoute: typeof CompatibilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ecu-types': {
+      id: '/ecu-types'
+      path: '/ecu-types'
+      fullPath: '/ecu-types'
+      preLoaderRoute: typeof EcuTypesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/logs': {
+      id: '/logs'
+      path: '/logs'
+      fullPath: '/logs'
+      preLoaderRoute: typeof LogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/processor': {
+      id: '/processor'
+      path: '/processor'
+      fullPath: '/processor'
+      preLoaderRoute: typeof ProcessorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profiles': {
+      id: '/profiles'
+      path: '/profiles'
+      fullPath: '/profiles'
+      preLoaderRoute: typeof ProfilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/license/$action': {
+      id: '/api/license/$action'
+      path: '/api/license/$action'
+      fullPath: '/api/license/$action'
+      preLoaderRoute: typeof ApiLicenseActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuditRoute: AuditRoute,
+  CompareRoute: CompareRoute,
+  CompatibilityRoute: CompatibilityRoute,
+  EcuTypesRoute: EcuTypesRoute,
+  LibraryRoute: LibraryRoute,
+  LogsRoute: LogsRoute,
+  ProcessorRoute: ProcessorRoute,
+  ProfilesRoute: ProfilesRoute,
+  SettingsRoute: SettingsRoute,
+  ApiLicenseActionRoute: ApiLicenseActionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
