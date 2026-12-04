@@ -22,6 +22,15 @@ export interface EcuDatabase {
   audit: AuditEntry[];
   /** Saved comparison results; older saved databases get an empty list. */
   comparisons: SavedComparison[];
+  /** User edits to the brand / ECU-manufacturer pick lists; older saved databases have none. */
+  catalog?: CatalogEdits;
+}
+
+export interface CatalogEdits {
+  addedBrands?: string[];
+  removedBrands?: string[];
+  addedManufacturers?: string[];
+  removedManufacturers?: string[];
 }
 
 export interface EcuStorageService {

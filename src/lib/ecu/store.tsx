@@ -13,6 +13,7 @@ import type {
   SavedComparison,
   SoftwareRecord,
 } from "@/services/ecuTypes";
+import { brandKey, catalogAdd, catalogRemove } from "@/lib/ecu/libraryGroups";
 import { contentSoftwareNumbers } from "@/services/ecuProcessingEngine";
 import { toast } from "sonner";
 
@@ -54,6 +55,13 @@ interface Ctx extends EcuDatabase {
   saveComparison(c: Omit<SavedComparison, "id" | "createdAt">): string;
   deleteComparison(id: string): void;
   resetAll(): void;
+  /** Adds a brand to the pick list. */
+  addBrand(name: string): void;
+  /** Removes a brand from the pick list and from every ECU type and software record. */
+  removeBrand(name: string): void;
+  addManufacturer(name: string): void;
+  /** Removes an ECU manufacturer from the pick list; callers must check no ECU type uses it. */
+  removeManufacturer(name: string): void;
 }
 
 const EcuCtx = createContext<Ctx | null>(null);
@@ -104,6 +112,29 @@ export function EcuProvider({ children }: { children: ReactNode }) {
           ? { ...d, ecuTypes: d.ecuTypes.map((x) => (x.id === e.id ? { ...(e as EcuType) } : x)) }
           : { ...d, ecuTypes: [...d.ecuTypes, { ...e, id: uid("ecu") }] },
       ),
+    addBrand: (name) => update((d) => ({ ...d, catalog: catalogAdd(d.catalog, "Brands", name) })),
+    removeBrand: (name) =>
+      update((d) => {
+        const k = brandKey(name);
+        return {
+          ...d,
+          catalog: catalogRemove(d.catalog, "Brands", name),
+          ecuTypes: d.ecuTypes.map((e) =>
+            e.brands?.some((b) => brandKey(b) === k)
+              ? { ...e, brands: e.brands.filter((b) => brandKey(b) !== k) }
+              : e,
+          ),
+          software: d.software.map((sw) => {
+            if (!sw.brand || brandKey(sw.brand) !== k) return sw;
+            const { brand: _b, ...rest } = sw;
+            return rest;
+          }),
+        };
+      }),
+    addManufacturer: (name) =>
+      update((d) => ({ ...d, catalog: catalogAdd(d.catalog, "Manufacturers", name) })),
+    removeManufacturer: (name) =>
+      update((d) => ({ ...d, catalog: catalogRemove(d.catalog, "Manufacturers", name) })),
     deleteEcu: (id) => update((d) => ({ ...d, ecuTypes: d.ecuTypes.filter((x) => x.id !== id) })),
     saveProfile: (p) => {
       const now = new Date().toISOString();

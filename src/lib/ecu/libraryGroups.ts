@@ -1,4 +1,5 @@
-import type { EcuType, SoftwareRecord } from "@/services/ecuTypes";
+import { KNOWN_MANUFACTURERS, type EcuType, type SoftwareRecord } from "@/services/ecuTypes";
+import type { CatalogEdits } from "@/services/ecuStorageService";
 
 export const NO_BRAND = "";
 
@@ -141,4 +142,62 @@ export function groupEcuTypes(
           ecus: [...ecus].sort((a, b) => cmp(a.code, b.code)),
         })),
     }));
+}
+
+const uniqBy = (list: string[]): string[] => {
+  const out = new Map<string, string>();
+  for (const raw of list) {
+    const b = raw.replace(/\s+/g, " ").trim();
+    if (b && !out.has(brandKey(b))) out.set(brandKey(b), b);
+  }
+  return [...out.values()].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+};
+
+/** Brand pick list: known brands + user-added + brands in use, minus user-removed ones. */
+export function brandOptions(
+  catalog: CatalogEdits | undefined,
+  ecuTypes: EcuType[],
+  software: SoftwareRecord[],
+): string[] {
+  const removed = new Set((catalog?.removedBrands ?? []).map(brandKey));
+  const used = [...ecuTypes.flatMap((e) => e.brands ?? []), ...software.map((s) => s.brand ?? "")];
+  return uniqBy(
+    [...KNOWN_BRANDS, ...(catalog?.addedBrands ?? []), ...used].map((b) => normalizeBrand(b)),
+  ).filter((b) => !removed.has(brandKey(b)) || used.some((u) => brandKey(u) === brandKey(b)));
+}
+
+/** ECU manufacturer pick list: known + user-added + in use, minus user-removed ones not in use. */
+export function manufacturerOptions(
+  catalog: CatalogEdits | undefined,
+  ecuTypes: EcuType[],
+): string[] {
+  const removed = new Set((catalog?.removedManufacturers ?? []).map(brandKey));
+  const used = ecuTypes.map((e) => e.manufacturer);
+  return uniqBy([...KNOWN_MANUFACTURERS, ...(catalog?.addedManufacturers ?? []), ...used]).filter(
+    (m) => !removed.has(brandKey(m)) || used.some((u) => brandKey(u) === brandKey(m)),
+  );
+}
+
+/** Returns catalog edits with `name` added (and un-removed) in the given list pair. */
+export function catalogAdd(
+  c: CatalogEdits | undefined,
+  kind: "Brands" | "Manufacturers",
+  name: string,
+): CatalogEdits {
+  const k = brandKey(name);
+  const added = (c?.[`added${kind}`] ?? []).filter((x) => brandKey(x) !== k);
+  const removed = (c?.[`removed${kind}`] ?? []).filter((x) => brandKey(x) !== k);
+  return { ...c, [`added${kind}`]: [...added, name], [`removed${kind}`]: removed };
+}
+
+/** Returns catalog edits with `name` removed from the given list pair. */
+export function catalogRemove(
+  c: CatalogEdits | undefined,
+  kind: "Brands" | "Manufacturers",
+  name: string,
+): CatalogEdits {
+  const k = brandKey(name);
+  const added = (c?.[`added${kind}`] ?? []).filter((x) => brandKey(x) !== k);
+  const removed = (c?.[`removed${kind}`] ?? []).filter((x) => brandKey(x) !== k);
+  return { ...c, [`added${kind}`]: added, [`removed${kind}`]: [...removed, name] };
 }
