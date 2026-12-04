@@ -88,3 +88,57 @@ export function groupLibrary(software: SoftwareRecord[], ecuTypes: EcuType[]): B
         })),
     }));
 }
+
+export interface EcuTypeManufacturerGroup {
+  manufacturer: string;
+  ecus: EcuType[];
+}
+export interface EcuTypeBrandGroup {
+  /** Empty string = ECU types with no brand. */
+  brand: string;
+  manufacturers: EcuTypeManufacturerGroup[];
+}
+
+/** Brands of an ECU type: its own list plus brands of linked software records, deduplicated case-insensitively. */
+export function ecuBrands(ecu: EcuType, software: SoftwareRecord[]): string[] {
+  const out = new Map<string, string>();
+  const all = [
+    ...(ecu.brands ?? []),
+    ...software.filter((s) => s.ecuTypeId === ecu.id).map((s) => s.brand ?? ""),
+  ];
+  for (const raw of all) {
+    const b = normalizeBrand(raw);
+    if (b && !out.has(brandKey(b))) out.set(brandKey(b), b);
+  }
+  return [...out.values()];
+}
+
+/** ECU types page order: brand → manufacturer → ECU code. A type fitted to several brands appears under each. */
+export function groupEcuTypes(
+  ecuTypes: EcuType[],
+  software: SoftwareRecord[],
+): EcuTypeBrandGroup[] {
+  const brands = new Map<string, { brand: string; ms: Map<string, EcuType[]> }>();
+  for (const e of ecuTypes) {
+    const bs = ecuBrands(e, software);
+    for (const b of bs.length ? bs : [NO_BRAND]) {
+      const k = brandKey(b);
+      const g = brands.get(k) ?? { brand: b, ms: new Map<string, EcuType[]>() };
+      const m = e.manufacturer.trim() || UNKNOWN_ECU;
+      g.ms.set(m, [...(g.ms.get(m) ?? []), e]);
+      brands.set(k, g);
+    }
+  }
+  const cmp = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
+  return [...brands.values()]
+    .sort((a, b) => (a.brand === NO_BRAND ? 1 : b.brand === NO_BRAND ? -1 : cmp(a.brand, b.brand)))
+    .map(({ brand, ms }) => ({
+      brand,
+      manufacturers: [...ms.entries()]
+        .sort(([a], [b]) => cmp(a, b))
+        .map(([manufacturer, ecus]) => ({
+          manufacturer,
+          ecus: [...ecus].sort((a, b) => cmp(a.code, b.code)),
+        })),
+    }));
+}

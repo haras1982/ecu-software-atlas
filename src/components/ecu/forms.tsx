@@ -410,6 +410,22 @@ export function EcuForm({
     sizeKb: String((ecu?.expectedSizeBytes ?? 4096 * 1024) / 1024),
     notes: ecu?.notes ?? "",
   });
+  const [brands, setBrands] = useState<string[]>(
+    (ecu?.brands ?? []).map((b) => normalizeBrand(b)).filter(Boolean),
+  );
+  const [newBrand, setNewBrand] = useState("");
+  const brandOptions = [
+    ...KNOWN_BRANDS,
+    ...brands.filter((b) => !(KNOWN_BRANDS as readonly string[]).includes(b)),
+  ];
+  const toggleBrand = (b: string): void =>
+    setBrands((cur) => (cur.includes(b) ? cur.filter((x) => x !== b) : [...cur, b]));
+  const addBrand = (): void => {
+    const b = normalizeBrand(newBrand);
+    if (!b) return;
+    if (!brands.some((x) => x.toLowerCase() === b.toLowerCase())) setBrands([...brands, b]);
+    setNewBrand("");
+  };
   const submit = (): void => {
     const code = f.code.trim();
     const kb = Number(f.sizeKb);
@@ -437,6 +453,7 @@ export function EcuForm({
       mcu: f.mcu,
       expectedSizeBytes: Math.round(kb * 1024),
       notes: f.notes,
+      brands,
     });
     toast.success("تم الحفظ");
     onClose();
@@ -486,6 +503,51 @@ export function EcuForm({
             onChange={(e) => setF({ ...f, sizeKb: e.target.value })}
           />
         </Field>
+        <div className="sm:col-span-2">
+          <div role="group" aria-label="ماركات السيارات" className="block space-y-1.5">
+            <span className="text-sm font-semibold text-foreground">ماركات السيارات</span>
+            <span className="block text-xs text-muted-foreground">
+              اختر ماركة أو أكثر، أو أضف ماركة جديدة غير موجودة
+            </span>
+            <div className="flex flex-wrap gap-1.5" dir="ltr">
+              {brandOptions.map((b) => (
+                <button
+                  key={b}
+                  type="button"
+                  aria-pressed={brands.includes(b)}
+                  onClick={() => toggleBrand(b)}
+                  className={
+                    "rounded-full border px-2.5 py-1 text-xs transition " +
+                    (brands.includes(b)
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border hover:border-primary")
+                  }
+                >
+                  {b}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex gap-2">
+              <input
+                dir="ltr"
+                className={inputCls}
+                value={newBrand}
+                onChange={(e) => setNewBrand(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addBrand();
+                  }
+                }}
+                placeholder="ماركة جديدة، مثل Toyota"
+                aria-label="ماركة جديدة"
+              />
+              <Btn variant="outline" onClick={addBrand}>
+                إضافة
+              </Btn>
+            </div>
+          </div>
+        </div>
         <div className="sm:col-span-2">
           <Field label="ملاحظات فنية">
             <textarea

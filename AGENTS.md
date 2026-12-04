@@ -38,3 +38,4 @@ use the editor.
 - Cloud tables are an unconnected, tenant-scoped foundation; keep the current app on its existing local storage until a separate integration request, to preserve current data and behavior.
 
 - Migrated from an external code archive; app data stays in the browser (localStorage/IndexedDB) and Cloud schema mirrors the source multitenant plan. Why: preserve source behaviour unchanged.
+- ECU type brands live on EcuType.brands plus linked software brands; grouping in libraryGroups.groupEcuTypes. Why: same browse order as the library without new storage keys.

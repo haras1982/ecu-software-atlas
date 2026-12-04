@@ -16,6 +16,8 @@ export interface EcuType {
   mcu: string;
   expectedSizeBytes: number;
   notes: string;
+  /** Vehicle brands this ECU is fitted to (e.g. Kia). Optional: legacy types have none. */
+  brands?: string[];
 }
 
 export interface BinFileMeta {

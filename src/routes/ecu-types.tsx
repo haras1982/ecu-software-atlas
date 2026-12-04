@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Cpu, Pencil, Plus, Trash2 } from "lucide-react";
+import { Car, Cpu, Factory, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useEcu } from "@/lib/ecu/store";
+import { groupEcuTypes, NO_BRAND } from "@/lib/ecu/libraryGroups";
 import { Btn, Card, Modal, Mono, PageHeader } from "@/components/ecu/ui";
 import { ConfirmModal, EcuForm, SoftwareForm } from "@/components/ecu/forms";
 import { formatSize } from "@/services/ecuProcessingEngine";
@@ -37,11 +38,12 @@ function EcuTypesPage() {
   const [addSw, setAddSw] = useState<string | null>(null);
   const drawer = ecuTypes.find((e) => e.id === open);
   const linked = drawer ? software.filter((s) => s.ecuTypeId === drawer.id) : [];
+  const groups = groupEcuTypes(ecuTypes, software);
   return (
     <>
       <PageHeader
         title="إدارة أنواع الكنترول ECU"
-        sub="اضغط على أي نوع لعرض أرقام Software المرتبطة به"
+        sub="مرتبة حسب الماركة ← الشركة المصنعة ← نوع الكنترول. اضغط على أي نوع لعرض أرقام Software"
         actions={
           <Btn onClick={() => setForm({})}>
             <Plus className="h-4 w-4" />
@@ -49,73 +51,98 @@ function EcuTypesPage() {
           </Btn>
         }
       />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {ecuTypes.map((e) => {
-          const n = software.filter((s) => s.ecuTypeId === e.id).length;
-          return (
-            <Card key={e.id} className="cursor-pointer p-5 transition hover:border-primary">
-              <div onClick={() => navigate({ search: { open: e.id } })}>
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="grid h-10 w-10 place-items-center rounded-lg bg-navy text-primary">
-                      <Cpu className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <Mono className="text-lg font-bold">{e.code}</Mono>
-                      <div className="text-xs text-muted-foreground" dir="ltr">
-                        {e.manufacturer}
-                      </div>
-                    </div>
+      <div className="space-y-8">
+        {groups.map((g) => (
+          <section key={g.brand || "none"}>
+            <h2 className="mb-3 flex items-center gap-2 border-b border-border pb-2 text-lg font-bold">
+              <Car className="h-5 w-5 text-primary" />
+              <span dir="ltr">{g.brand === NO_BRAND ? "بدون ماركة" : g.brand}</span>
+            </h2>
+            <div className="space-y-5">
+              {g.manufacturers.map((m) => (
+                <div key={m.manufacturer}>
+                  <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                    <Factory className="h-4 w-4" />
+                    <span dir="ltr">{m.manufacturer}</span>
+                  </h3>
+                  <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    {m.ecus.map((e) => {
+                      const n = software.filter((s) => s.ecuTypeId === e.id).length;
+                      return (
+                        <Card
+                          key={e.id}
+                          className="cursor-pointer p-5 transition hover:border-primary"
+                        >
+                          <div onClick={() => navigate({ search: { open: e.id } })}>
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-center gap-3">
+                                <div className="grid h-10 w-10 place-items-center rounded-lg bg-navy text-primary">
+                                  <Cpu className="h-5 w-5" />
+                                </div>
+                                <div>
+                                  <Mono className="text-lg font-bold">{e.code}</Mono>
+                                  <div className="text-xs text-muted-foreground" dir="ltr">
+                                    {e.manufacturer}
+                                  </div>
+                                </div>
+                              </div>
+                              <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                                <Mono>{n}</Mono> سوفت وير
+                              </span>
+                            </div>
+                            <dl className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                              <div>
+                                <dt className="text-muted-foreground">MCU</dt>
+                                <dd>
+                                  <Mono>{e.mcu || "—"}</Mono>
+                                </dd>
+                              </div>
+                              <div>
+                                <dt className="text-muted-foreground">الحجم القياسي</dt>
+                                <dd>
+                                  <Mono>{formatSize(e.expectedSizeBytes)}</Mono>
+                                </dd>
+                              </div>
+                            </dl>
+                            {e.notes && (
+                              <p className="mt-3 line-clamp-2 text-xs text-muted-foreground">
+                                {e.notes}
+                              </p>
+                            )}
+                          </div>
+                          <div className="mt-4 flex gap-2 border-t border-border pt-3">
+                            <Btn
+                              variant="ghost"
+                              className="px-2 py-1 text-xs"
+                              onClick={() => setForm({ ecu: e })}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              تعديل
+                            </Btn>
+                            <Btn
+                              variant="ghost"
+                              className="px-2 py-1 text-xs text-destructive"
+                              onClick={() =>
+                                n
+                                  ? toast.error("لا يمكن حذف نوع مرتبط بسجلات Software")
+                                  : profiles.some((p) => p.ecuTypeId === e.id)
+                                    ? toast.error("لا يمكن حذف نوع مرتبط بقواعد معالجة")
+                                    : setDel(e)
+                              }
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              حذف
+                            </Btn>
+                          </div>
+                        </Card>
+                      );
+                    })}
                   </div>
-                  <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
-                    <Mono>{n}</Mono> سوفت وير
-                  </span>
                 </div>
-                <dl className="mt-4 grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <dt className="text-muted-foreground">MCU</dt>
-                    <dd>
-                      <Mono>{e.mcu || "—"}</Mono>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">الحجم القياسي</dt>
-                    <dd>
-                      <Mono>{formatSize(e.expectedSizeBytes)}</Mono>
-                    </dd>
-                  </div>
-                </dl>
-                {e.notes && (
-                  <p className="mt-3 line-clamp-2 text-xs text-muted-foreground">{e.notes}</p>
-                )}
-              </div>
-              <div className="mt-4 flex gap-2 border-t border-border pt-3">
-                <Btn
-                  variant="ghost"
-                  className="px-2 py-1 text-xs"
-                  onClick={() => setForm({ ecu: e })}
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                  تعديل
-                </Btn>
-                <Btn
-                  variant="ghost"
-                  className="px-2 py-1 text-xs text-destructive"
-                  onClick={() =>
-                    n
-                      ? toast.error("لا يمكن حذف نوع مرتبط بسجلات Software")
-                      : profiles.some((p) => p.ecuTypeId === e.id)
-                        ? toast.error("لا يمكن حذف نوع مرتبط بقواعد معالجة")
-                        : setDel(e)
-                  }
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  حذف
-                </Btn>
-              </div>
-            </Card>
-          );
-        })}
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
       <Modal
         side
