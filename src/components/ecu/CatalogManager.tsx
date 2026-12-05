@@ -21,8 +21,15 @@ export function CatalogManager({
   onClose(): void;
   withManufacturers?: boolean;
 }) {
-  const { catalog, ecuTypes, software, addBrand, removeBrand, addManufacturer, removeManufacturer } =
-    useEcu();
+  const {
+    catalog,
+    ecuTypes,
+    software,
+    addBrand,
+    removeBrand,
+    addManufacturer,
+    removeManufacturer,
+  } = useEcu();
   const brands = brandOptions(catalog, ecuTypes, software);
   const mfrs = manufacturerOptions(catalog, ecuTypes);
   const [nb, setNb] = useState("");
@@ -34,7 +41,10 @@ export function CatalogManager({
   const doAddBrand = () => {
     const b = normalizeBrand(nb);
     if (!b) return;
-    if (brands.some((x) => brandKey(x) === brandKey(b))) return toast.error("الماركة موجودة مسبقاً");
+    if (brands.some((x) => brandKey(x) === brandKey(b))) {
+      toast.error("الماركة موجودة مسبقاً");
+      return;
+    }
     addBrand(b);
     setNb("");
     toast.success(`تمت إضافة الماركة ${b}`);
@@ -42,15 +52,20 @@ export function CatalogManager({
   const doAddMfr = () => {
     const m = nm.replace(/\s+/g, " ").trim();
     if (!m) return;
-    if (mfrs.some((x) => brandKey(x) === brandKey(m)))
-      return toast.error("الشركة المصنعة موجودة مسبقاً");
+    if (mfrs.some((x) => brandKey(x) === brandKey(m))) {
+      toast.error("الشركة المصنعة موجودة مسبقاً");
+      return;
+    }
     addManufacturer(m);
     setNm("");
     toast.success(`تمت إضافة الشركة المصنعة ${m}`);
   };
   const doDelMfr = (m: string) => {
     const n = ecuTypes.filter((e) => brandKey(e.manufacturer) === brandKey(m)).length;
-    if (n) return toast.error(`لا يمكن حذف ${m}: مرتبطة بـ ${n} نوع كنترول. احذف أو عدّل الأنواع أولاً`);
+    if (n) {
+      toast.error(`لا يمكن حذف ${m}: مرتبطة بـ ${n} نوع كنترول. احذف أو عدّل الأنواع أولاً`);
+      return;
+    }
     removeManufacturer(m);
     toast.success(`تم حذف ${m}`);
   };
@@ -67,7 +82,13 @@ export function CatalogManager({
       </button>
     </li>
   );
-  const Adder = (p: { value: string; set(v: string): void; add(): void; ph: string; label: string }) => (
+  const Adder = (p: {
+    value: string;
+    set(v: string): void;
+    add(): void;
+    ph: string;
+    label: string;
+  }) => (
     <div className="mb-3 flex gap-2">
       <input
         dir="ltr"
@@ -89,7 +110,13 @@ export function CatalogManager({
       <div className={withManufacturers ? "grid gap-6 sm:grid-cols-2" : ""}>
         <section>
           <h3 className="mb-2 font-bold">ماركات السيارات</h3>
-          {Adder({ value: nb, set: setNb, add: doAddBrand, ph: "مثل Toyota", label: "ماركة جديدة" })}
+          {Adder({
+            value: nb,
+            set: setNb,
+            add: doAddBrand,
+            ph: "مثل Toyota",
+            label: "ماركة جديدة",
+          })}
           <ul className="max-h-80 space-y-1.5 overflow-y-auto">
             {brands.map((b) => (
               <Row key={b} name={b} onDel={() => setDelBrand(b)} />
@@ -99,7 +126,13 @@ export function CatalogManager({
         {withManufacturers && (
           <section>
             <h3 className="mb-2 font-bold">الشركات المصنعة للكنترول</h3>
-            {Adder({ value: nm, set: setNm, add: doAddMfr, ph: "مثل Bosch", label: "شركة مصنعة جديدة" })}
+            {Adder({
+              value: nm,
+              set: setNm,
+              add: doAddMfr,
+              ph: "مثل Bosch",
+              label: "شركة مصنعة جديدة",
+            })}
             <ul className="max-h-80 space-y-1.5 overflow-y-auto">
               {mfrs.map((m) => (
                 <Row key={m} name={m} onDel={() => doDelMfr(m)} />

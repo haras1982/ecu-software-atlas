@@ -1,6 +1,6 @@
 import { toastExplained } from "@/components/ecu/ErrorExplain";
 import { explain } from "@/lib/ecu/errorMessages";
-import { KNOWN_BRANDS, normalizeBrand } from "@/lib/ecu/libraryGroups";
+import { brandOptions, manufacturerOptions, normalizeBrand } from "@/lib/ecu/libraryGroups";
 import { useState } from "react";
 import { Lock, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -14,7 +14,6 @@ import {
   validateBinFile,
 } from "@/services/ecuProcessingEngine";
 import {
-  KNOWN_MANUFACTURERS,
   type BinFileMeta,
   type EcuType,
   type Manufacturer,
@@ -142,15 +141,12 @@ export function SoftwareForm({
       }
     | undefined;
 }) {
-  const { ecuTypes, software, saveSoftware } = useEcu();
+  const { ecuTypes, software, saveSoftware, catalog } = useEcu();
+  const brandList = brandOptions(catalog, ecuTypes, software);
   const [num, setNum] = useState(record?.softwareNumber ?? defaults?.softwareNumber ?? "");
   const initialBrand = normalizeBrand(record?.brand);
   const [brandSel, setBrandSel] = useState(
-    !initialBrand
-      ? ""
-      : (KNOWN_BRANDS as readonly string[]).includes(initialBrand)
-        ? initialBrand
-        : OTHER_BRAND,
+    !initialBrand ? "" : brandList.includes(initialBrand) ? initialBrand : OTHER_BRAND,
   );
   const [brandOther, setBrandOther] = useState(brandSel === OTHER_BRAND ? initialBrand : "");
   const [ecuId, setEcuId] = useState(
@@ -294,7 +290,7 @@ export function SoftwareForm({
             onChange={(e) => setBrandSel(e.target.value)}
           >
             <option value="">— بدون ماركة —</option>
-            {KNOWN_BRANDS.map((b) => (
+            {brandList.map((b) => (
               <option key={b} value={b}>
                 {b}
               </option>
@@ -397,27 +393,30 @@ export function EcuForm({
   open,
   onClose,
   ecu,
+  defaults,
 }: {
   open: boolean;
   onClose(): void;
   ecu?: EcuType | undefined;
+  defaults?: { brand?: string | undefined; manufacturer?: string | undefined } | undefined;
 }) {
-  const { saveEcu, ecuTypes } = useEcu();
+  const { saveEcu, ecuTypes, software, catalog } = useEcu();
+  const known = brandOptions(catalog, ecuTypes, software);
+  const mfrList = manufacturerOptions(catalog, ecuTypes);
   const [f, setF] = useState({
     code: ecu?.code ?? "",
-    manufacturer: ecu?.manufacturer ?? ("Bosch" as Manufacturer),
+    manufacturer: ecu?.manufacturer ?? defaults?.manufacturer ?? ("Bosch" as Manufacturer),
     mcu: ecu?.mcu ?? "",
     sizeKb: String((ecu?.expectedSizeBytes ?? 4096 * 1024) / 1024),
     notes: ecu?.notes ?? "",
   });
   const [brands, setBrands] = useState<string[]>(
-    (ecu?.brands ?? []).map((b) => normalizeBrand(b)).filter(Boolean),
+    (ecu?.brands ?? (defaults?.brand ? [defaults.brand] : []))
+      .map((b) => normalizeBrand(b))
+      .filter(Boolean),
   );
   const [newBrand, setNewBrand] = useState("");
-  const brandOptions = [
-    ...KNOWN_BRANDS,
-    ...brands.filter((b) => !(KNOWN_BRANDS as readonly string[]).includes(b)),
-  ];
+  const brandChoices = [...known, ...brands.filter((b) => !known.includes(b))];
   const toggleBrand = (b: string): void =>
     setBrands((cur) => (cur.includes(b) ? cur.filter((x) => x !== b) : [...cur, b]));
   const addBrand = (): void => {
@@ -480,7 +479,7 @@ export function EcuForm({
             placeholder="Bosch"
           />
           <datalist id="ecu-manufacturers">
-            {KNOWN_MANUFACTURERS.map((m) => (
+            {mfrList.map((m) => (
               <option key={m} value={m} />
             ))}
           </datalist>
@@ -510,7 +509,7 @@ export function EcuForm({
               اختر ماركة أو أكثر، أو أضف ماركة جديدة غير موجودة
             </span>
             <div className="flex flex-wrap gap-1.5" dir="ltr">
-              {brandOptions.map((b) => (
+              {brandChoices.map((b) => (
                 <button
                   key={b}
                   type="button"

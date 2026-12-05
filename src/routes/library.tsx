@@ -1,9 +1,10 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { Download, FileStack, Lock, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { Download, FileStack, Lock, Pencil, Plus, Tags, Trash2, Upload, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useEcu, storage } from "@/lib/ecu/store";
 import { Btn, Card, Field, Modal, Mono, PageHeader, fmtDate, inputCls } from "@/components/ecu/ui";
 import { ConfirmModal, SoftwareForm } from "@/components/ecu/forms";
+import { CatalogManager } from "@/components/ecu/CatalogManager";
 import {
   downloadBytes,
   formatSize,
@@ -45,6 +46,7 @@ function LibraryPage() {
   const [ecuF, setEcuF] = useState("");
   const [form, setForm] = useState<{ rec?: SoftwareRecord } | null>(null);
   const [del, setDel] = useState<SoftwareRecord | null>(null);
+  const [manageBrands, setManageBrands] = useState(false);
   const list = useMemo(
     () =>
       software.filter(
@@ -74,10 +76,16 @@ function LibraryPage() {
         title="إدارة مكتبة السوفت وير"
         sub={`${software.length} سجل`}
         actions={
-          <Btn onClick={() => setForm({})}>
-            <Plus className="h-4 w-4" />
-            إضافة رقم Software
-          </Btn>
+          <div className="flex flex-wrap gap-2">
+            <Btn variant="outline" onClick={() => setManageBrands(true)}>
+              <Tags className="h-4 w-4" />
+              إدارة الماركات
+            </Btn>
+            <Btn onClick={() => setForm({})}>
+              <Plus className="h-4 w-4" />
+              إضافة رقم Software
+            </Btn>
+          </div>
         }
       />
       <Card className="mb-4 flex flex-wrap gap-3 p-4">
@@ -355,6 +363,7 @@ function LibraryPage() {
         onConfirm={() => del && deleteSoftware(del.id)}
         text={`حذف سجل Software ${del?.softwareNumber ?? ""} وملفاته؟`}
       />
+      <CatalogManager open={manageBrands} onClose={() => setManageBrands(false)} />
     </>
   );
 }

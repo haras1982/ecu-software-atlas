@@ -39,3 +39,4 @@ use the editor.
 
 - Migrated from an external code archive; app data stays in the browser (localStorage/IndexedDB) and Cloud schema mirrors the source multitenant plan. Why: preserve source behaviour unchanged.
 - ECU type brands live on EcuType.brands plus linked software brands; grouping in libraryGroups.groupEcuTypes. Why: same browse order as the library without new storage keys.
+- Brand/manufacturer pick lists come from libraryGroups.brandOptions/manufacturerOptions, with user edits in the optional `catalog` field of the existing DB record. Why: add/remove without a new storage key; removing a brand strips it from records, never deletes them.
